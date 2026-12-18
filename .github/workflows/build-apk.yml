@@ -1,4 +1,4 @@
-name: Build APK
+name: Build APK V2
 on:
   push:
     branches: [ main, master ]
@@ -15,19 +15,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Ekstrak & Build APK
+      - name: Ekstrak & Build APK V2
         run: |
           mkdir -p build_src
-          unzip -o PixelPetLauncherAndroid.zip -d build_src -x '.github/*'
-          if [ -f build_src/PixelPetLauncherAndroid/settings.gradle.kts ]; then
-            PROJ=build_src/PixelPetLauncherAndroid
-          else
-            PROJ=build_src
-          fi
-          cd "$PROJ"
+          unzip -o PixelPetLauncher_V2.zip -d build_src -x '.github/*'
+          cd build_src
           gradle assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/app-debug.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/app-debug-v2.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: PixelPetLauncher-APK
-          path: app-debug.apk
+          name: PixelPet-V2-APK
+          path: app-debug-v2.apk
