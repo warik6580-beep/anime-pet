@@ -1,0 +1,33 @@
+name: Build APK
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Ekstrak & Build APK
+        run: |
+          mkdir -p build_src
+          unzip -o PixelPetLauncherAndroid.zip -d build_src -x '.github/*'
+          if [ -f build_src/PixelPetLauncherAndroid/settings.gradle.kts ]; then
+            PROJ=build_src/PixelPetLauncherAndroid
+          else
+            PROJ=build_src
+          fi
+          cd "$PROJ"
+          gradle assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/app-debug.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PixelPetLauncher-APK
+          path: app-debug.apk
